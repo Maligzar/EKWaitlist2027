@@ -61,6 +61,9 @@ EkWaitList_ShowTooltips = 1;  -- 1==Show detailed tooltips, 0=Don't.
 EkWaitList_ShowAtCursor = 0;  -- 1==Show detailed tooltips by the mouse pointer, 0==Show at default location (lower right corner of screen).
 EkWaitList_ShowWaitTime = 0;  -- 1==Show wait time, 0==Show added time.
 
+-- Saved variables in version 12.1.7 (2026)
+EkWaitList_WindowPos = nil;  -- {point, relativePoint, x, y} where the user dragged the window; nil==default place.
+
 -- ------
 -- Variables not saved.
 -- ------
@@ -511,15 +514,7 @@ function EkWaitList_OnEvent(self, event, ...)
 		if (not EkWaitList_VarsLoaded) then
 			EkWaitList_VarsLoaded = true;
 
-			if (EkWaitList_MovableWindow == 1) then
-				EkWaitList_Frame_UISpecialFrame(1);
-				EkWaitList_Frame_UIPanelSet(0);
-				EkWaitList_Frame_MoveButton:Show();
-			else
-				EkWaitList_Frame_MoveButton:Hide();
-				EkWaitList_Frame_UISpecialFrame(0);
-				EkWaitList_Frame_UIPanelSet(1);
-			end
+			EkWaitList_Frame_ApplyLayout();
 
 			-- Initialize the wait list whisper commands.
 			EkWaitList_Whisper_WaitList_Config();
@@ -927,6 +922,7 @@ function EkWaitList_Command(msg)
 
 	elseif (command == EkWaitList_TEXT_Command_Reset) then
 		-- Reset the window to the default locked position.
+		EkWaitList_WindowPos = nil;
 		if (EkWaitList_MovableWindow == 1) then
 			EkWaitList_Frame_UnlockWindow(0);  -- Lock it (will reset position).
 			EkWaitList_Frame_UnlockWindow(1);  -- Unlock it again (make it movable).
@@ -1882,18 +1878,58 @@ function EkWaitList_Frame_UnlockWindow(movable)
 	-- --------------
 	-- Make window movable/unmovable.
 	-- --------------
+	-- 2026: the window stays where it is. Hide it through the panel manager
+	-- (to free its panel slot) and show it again without re-anchoring it.
+	-- Only "/ekwl reset" (which clears EkWaitList_WindowPos) sends it home.
+	local frame = EkWaitList_Frame_;
+	local wasShown = frame:IsShown();
 	EkWaitList_MovableWindow = movable;
-	EkWaitList_Frame_UIPanelHide(EkWaitList_Frame_);
-	if ( movable == 1 ) then
-		EkWaitList_Frame_UISpecialFrame(1);
-		EkWaitList_Frame_UIPanelSet(0);
+	if (wasShown) then
+		EkWaitList_Frame_UIPanelHide(frame);
+	end
+	EkWaitList_Frame_ApplyLayout();
+	if (wasShown) then
+		EkWaitList_Frame_UIPanelShow(frame);
+	end
+end
+
+function EkWaitList_Frame_ApplyLayout()
+	-- --------------
+	-- Set how the window is placed (2026).
+	-- A window that is movable, or that the user has moved, is shown in place
+	-- (UIPanelLayout attributes cleared, so ShowUIPanel just calls Show) and
+	-- closes with ESC. Otherwise it is a standard left-side UI panel.
+	-- --------------
+	local frame = EkWaitList_Frame_;
+	local free = (EkWaitList_MovableWindow == 1) or (EkWaitList_WindowPos ~= nil);
+
+	if (EkWaitList_MovableWindow == 1) then
 		EkWaitList_Frame_MoveButton:Show();
 	else
 		EkWaitList_Frame_MoveButton:Hide();
-		EkWaitList_Frame_UISpecialFrame(0);
+	end
+
+	EkWaitList_Frame_UISpecialFrame(0);
+	if (free) then
+		EkWaitList_Frame_UISpecialFrame(1);
+		EkWaitList_Frame_UIPanelSet(0);
+		local pos = EkWaitList_WindowPos;
+		if (pos and pos.point) then
+			frame:ClearAllPoints();
+			frame:SetPoint(pos.point, UIParent, pos.relativePoint or pos.point, pos.x or 0, pos.y or 0);
+		end
+	else
 		EkWaitList_Frame_UIPanelSet(1);
 	end
-	EkWaitList_Frame_UIPanelShow(EkWaitList_Frame_);
+end
+
+function EkWaitList_Frame_SavePosition()
+	-- Remember where the user dragged the window (saved between sessions).
+	local frame = EkWaitList_Frame_;
+	local point, _, relativePoint, x, y = frame:GetPoint(1);
+	if (point) then
+		EkWaitList_WindowPos = { point = point, relativePoint = relativePoint, x = x, y = y };
+	end
 end
 
 function EkWaitList_Frame_UIPanelSet(set)
@@ -1915,7 +1951,11 @@ function EkWaitList_Frame_UIPanelSet(set)
 	else
 		-- UIPanelWindows["EkWaitList_Frame_"] = nil;
 
+		-- ShowUIPanel manages any frame that has a UIPanelLayout-area attribute
+		-- (the "enabled" flag alone does not stop it), so clear the layout.
 		frame:SetAttribute("UIPanelLayout-enabled", false);
+		frame:SetAttribute("UIPanelLayout-area", nil);
+		frame:SetAttribute("UIPanelLayout-defined", nil);
 	end
 end
 
@@ -1923,16 +1963,24 @@ function EkWaitList_Frame_UIPanelShow(frame)
 	-- ----------
 	-- Show the frame.
 	-- ----------
-	ShowUIPanel(frame);
---	frame:Show();
+	-- A window placed by the user (no panel layout) is shown directly; that
+	-- also works in combat, where ShowUIPanel refuses to open panels.
+	if (frame:GetAttribute("UIPanelLayout-area")) then
+		ShowUIPanel(frame);
+	else
+		frame:Show();
+	end
 end
 
 function EkWaitList_Frame_UIPanelHide(frame)
 	-- ----------
 	-- Hide the frame.
 	-- ----------
-	HideUIPanel(frame);
---	frame:Hide();
+	if (frame:GetAttribute("UIPanelLayout-area")) then
+		HideUIPanel(frame);
+	else
+		frame:Hide();
+	end
 end
 
 function EkWaitList_Frame_UISpecialFrame(set)
@@ -1943,9 +1991,9 @@ function EkWaitList_Frame_UISpecialFrame(set)
 	if (set == 1) then
 		tinsert(UISpecialFrames, "EkWaitList_Frame_");
 	else
-		for key, val in pairs(UISpecialFrames) do
-			if ( key == "EkWaitList_Frame_" ) then
-				val = nil;
+		for i = #UISpecialFrames, 1, -1 do
+			if ( UISpecialFrames[i] == "EkWaitList_Frame_" ) then
+				tremove(UISpecialFrames, i);
 			end
 		end
 	end

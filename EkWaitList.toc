@@ -31,4 +31,5 @@
 ## SavedVariables: EkWaitList_MinimapAngle
 ## SavedVariables: EkWaitList_MinimapHide
 ## SavedVariables: EkWaitList_OpenOnLogin
+## SavedVariables: EkWaitList_WindowPos
 EkWaitList.xml

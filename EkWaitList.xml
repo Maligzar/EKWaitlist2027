@@ -339,6 +339,7 @@
 						-- OnMouseDown(self, button)
 						if ( button == "LeftButton" ) then
 							self:GetParent():StopMovingOrSizing();
+							EkWaitList_Frame_SavePosition();
 						end
 					</OnMouseUp>
 					<OnEnter>
