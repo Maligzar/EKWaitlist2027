@@ -49,6 +49,9 @@ to license it.
   `PanelTabButtonTemplate`, and the `<Backdrop>` element became
   `BackdropTemplate`.
 - `PlaySound` now uses `SOUNDKIT` IDs.
+- Classes: added Evoker. The class drop-down is built from the client
+  (`CLASS_SORT_ORDER`, `LOCALIZED_CLASS_NAMES_MALE`), so retail shows its 13
+  classes, Forever its 9, and future classes appear automatically.
 - Announcements to say, yell, emote or a channel are sent right away instead of
   through the whisper queue, because those chat types need a key press or click.
 

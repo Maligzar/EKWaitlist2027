@@ -147,7 +147,63 @@ EkWaitList_ClassList = {
 	{id=11, type="DEATHKNIGHT",  name=EkWaitList_TEXT_Class_DeathKnight},
 	{id=12, type="MONK",         name=EkWaitList_TEXT_Class_Monk},
 	{id=13, type="DEMONHUNTER",  name=EkWaitList_TEXT_Class_DemonHunter}, -- 7/3/2019
+	{id=14, type="EVOKER",       name=EkWaitList_TEXT_Class_Evoker}, -- 2026
 };
+
+-- Fit the class list to the running client (2026).
+-- * Names come from the client (LOCALIZED_CLASS_NAMES_MALE), so they match the
+--   class names the guild roster returns in the player's locale. The English
+--   strings in localization.lua remain the fallback.
+-- * 'available' marks the classes this client has (CLASS_SORT_ORDER): 13 on
+--   retail Midnight, the original 9 on World of Warcraft: Forever. Only those
+--   appear in the class drop-down; every class stays in the list so wait lists
+--   sent from the other client still convert.
+-- * A class the client has but this list lacks (a future class) is appended
+--   with id 100 + its Blizzard classID, which is the same on every client.
+function EkWaitList_ClassList_Init()
+	local locNames = LOCALIZED_CLASS_NAMES_MALE;
+	local order = CLASS_SORT_ORDER;
+	local known = {};
+
+	for i = 1, #EkWaitList_ClassList do
+		local c = EkWaitList_ClassList[i];
+		known[c.type] = c;
+		if (locNames and locNames[c.type]) then
+			c.name = locNames[c.type];
+		end
+		c.available = (c.type == "UNKNOWN") or (order == nil);
+	end
+
+	if (not order) then
+		return;
+	end
+
+	-- classFile -> classID, for classes this list does not know yet.
+	local classIDs = {};
+	if (C_CreatureInfo and C_CreatureInfo.GetClassInfo) then
+		for classID = 1, 50 do
+			local info = C_CreatureInfo.GetClassInfo(classID);
+			if (info and info.classFile) then
+				classIDs[info.classFile] = info.classID or classID;
+			end
+		end
+	end
+
+	for i = 1, #order do
+		local classFile = order[i];
+		local c = known[classFile];
+		if (not c and classIDs[classFile]) then
+			c = { id = 100 + classIDs[classFile], type = classFile,
+			      name = (locNames and locNames[classFile]) or classFile };
+			tinsert(EkWaitList_ClassList, c);
+			known[classFile] = c;
+		end
+		if (c) then
+			c.available = true;
+		end
+	end
+end
+EkWaitList_ClassList_Init();
 
 -- EkCheck configuration for this addon.
 EkWaitList_EkCheck_Config = {
@@ -6092,7 +6148,9 @@ EkWaitList_EditFrame_MenuNum = 1;
 -- Build sorted list of classes for drop down menu
 EkWaitList_EditFrame_ClassDropDown_List = {};
 for i = 2, #EkWaitList_ClassList do
-	table.insert(EkWaitList_EditFrame_ClassDropDown_List, EkWaitList_ClassList[i]["name"]);
+	if (EkWaitList_ClassList[i]["available"]) then  -- only this client's classes (see EkWaitList_ClassList_Init)
+		table.insert(EkWaitList_EditFrame_ClassDropDown_List, EkWaitList_ClassList[i]["name"]);
+	end
 end
 sort(EkWaitList_EditFrame_ClassDropDown_List);
 -- Make sure the first item in the drop down menu is for the "Unknown" class

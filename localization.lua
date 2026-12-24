@@ -107,6 +107,7 @@ EkWaitList_TEXT_Class_Shaman = "Shaman";
 EkWaitList_TEXT_Class_Warlock = "Warlock";
 EkWaitList_TEXT_Class_Warrior = "Warrior";
 EkWaitList_TEXT_Class_DemonHunter= "Demon Hunter"; -- 7/3/2019
+EkWaitList_TEXT_Class_Evoker = "Evoker"; -- 2026
 
 -- Miscellaneous messages
 EkWaitList_TEXT_Msg_Invalid_Command = "Invalid command. For help type: %s";
