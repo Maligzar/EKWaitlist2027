@@ -6,7 +6,7 @@
 ## DefaultState: enabled
 ## IconTexture: Interface\AddOns\EKWaitlist2027\Media\EK
 ## AddonCompartmentFunc: EkWaitList_OnAddonCompartmentClick
-## X-Website: https://github.com/Maligzar/EKWaitlist2027
+## X-Website: https://github.com/RadukIRL/EKWaitlist2027
 ## X-Original: https://github.com/Maddiefayee/EkWaitlist
 ## SavedVariables: EkWaitList_WaitList
 ## SavedVariables: EkWaitList_InRaidFlag
