@@ -1,0 +1,5 @@
+# Kept out of the release zip (tools/package.ps1 uses git archive)
+.gitattributes export-ignore
+.luacheckrc export-ignore
+tools/ export-ignore
+.gitignore export-ignore

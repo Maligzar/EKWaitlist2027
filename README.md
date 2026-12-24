@@ -1,8 +1,9 @@
 # EKWaitlist2027: EkWaitList for WoW retail (Midnight) and World of Warcraft: Forever
 
-An update of **EkWaitList**, a raid wait-list add-on, so one codebase loads on
+An update of **EkWaitList**, a raid wait-list add-on. One codebase loads on
 both retail World of Warcraft (Midnight 12.1.x) and World of Warcraft: Forever
-(1.60.x). Behavior is unchanged; the original documentation follows below.
+(1.60.x). The original features work as before, and fixes and new features
+are listed below. The original documentation follows after them.
 
 ## Credits
 
@@ -12,31 +13,65 @@ both retail World of Warcraft (Midnight 12.1.x) and World of Warcraft: Forever
   (Demon Hunter class support, fixes). This repository is seeded from that
   repository, with its full history kept.
 - **Raduk** and **Claude** (Anthropic): 2026 port to retail Midnight and
-  World of Warcraft: Forever.
+  World of Warcraft: Forever, the fixes and the new features below.
 
 ## License
 
-See [LICENSE](LICENSE). The 2026 port changes are MIT-licensed. The original
-code has no license, so it stays under its authors' copyright until they agree
-to license it.
+See [LICENSE](LICENSE). The 2026 port changes and new files are MIT-licensed.
+The original code has no license, so it stays under its authors' copyright
+until they agree to license it.
 
 ## Install
 
-1. Download this repository (Code > Download ZIP) and extract it.
-2. Rename the extracted folder to exactly `EkWaitList`. The folder name must
-   match `EkWaitList.toc`.
-3. Move it into the client's AddOns folder:
-   - Retail: `World of Warcraft\_retail_\Interface\AddOns\EkWaitList`
-   - Forever: `World of Warcraft\_forever_\Interface\AddOns\EkWaitList`
+1. Download **EKWaitlist2027-<version>.zip** from the
+   [latest release](https://github.com/Maligzar/EKWaitlist2027/releases/latest).
+   Don't use Code > Download ZIP: that zip's folder is named
+   `EKWaitlist2027-master` and the game will not load it.
+2. Extract the zip into the client's AddOns folder. It creates the folder
+   `EKWaitlist2027`:
+   - Retail: `World of Warcraft\_retail_\Interface\AddOns\EKWaitlist2027`
+   - Forever: `World of Warcraft\_forever_\Interface\AddOns\EKWaitlist2027`
+3. If you had the old `EkWaitList` folder installed, delete it, so the two
+   don't both load.
 4. Restart the game fully (it only reads the AddOns folder at startup), open
-   AddOns on the character screen and check that EkWaitList is enabled.
+   AddOns on the character screen and check that EKWaitlist2027 is enabled.
 
 The window opens when you log in. Click the gold **EK** button on the minimap
 (right-click for options, drag to move it), use the add-ons menu by the
 minimap, or type `/ekwl`. `/ekwl minimap` shows or hides the button;
 `/ekwl autoopen` turns opening at login on or off.
 
-## Fair bench rotation
+### Keeping your old wait list and settings
+
+WoW stores an add-on's saved data in a file named after its folder, so after
+the rename EKWaitlist2027 starts empty. To keep your old data, with the game
+closed, copy
+
+    World of Warcraft\<client>\WTF\Account\<ACCOUNT>\SavedVariables\EkWaitList.lua
+
+to `EKWaitlist2027.lua` in the same folder (`<client>` is `_retail_` or
+`_forever_`). Do this before the first login with EKWaitlist2027, or the game
+writes a new empty file over it at logout. The variable names inside did not
+change, so the copied file loads as it is. An add-on can't read another
+add-on's saved file, so this copy can't be done from inside the game.
+
+### Building the zip yourself
+
+`powershell -File tools\package.ps1` builds `dist\EKWaitlist2027-<version>.zip`
+from the committed files with `git archive`. The zip holds one top folder,
+`EKWaitlist2027`, and leaves out the tools and lint config.
+
+## New features
+
+### Minimap button and opening at login
+
+- A gold **EK** button on the minimap: left-click opens or closes the window,
+  right-click opens the options, drag moves it around the minimap.
+- The window opens at login (`/ekwl autoopen` to turn that off).
+- The add-on has an EK icon in the AddOns list and an entry in the add-ons
+  menu by the minimap.
+
+### Fair bench rotation
 
 EkWaitList remembers how long each player has sat on the wait list since they
 last got into the raid ("owed" bench time), across sessions and weeks. Alts
@@ -59,42 +94,84 @@ the player's comment (for example "heal"), or from the class (hunters, mages,
 rogues and warlocks are dps). Set raid targets with `/ekwl need <tanks>
 <healers>` (default 2 and 4). `/ekwl bench` prints the full ranking.
 
-## Shared officer list
+### Shared officer list
 
-Officers running EkWaitList share one wait list and its bench history over the
-guild addon channel. Only a guild rank that can speak in officer chat may
+Officers running EKWaitlist2027 share one wait list and its bench history over
+the guild addon channel. Only a guild rank that can speak in officer chat may
 change the shared list. Everyone else in the guild can view it. Each player
 on the list carries a change time, so two officers editing at once both keep
-their changes unless they edit the same player. Nothing is sent during chat
-lockdown (instance encounters). `/ekwl sync` shows the status, `/ekwl sync
-on|off` turns sharing on or off, and `/ekwl sync now` sends your list
-immediately.
+their changes unless they edit the same player. Removed players are remembered
+for 14 days so a removal isn't undone by an officer who was offline. Nothing
+is sent during chat lockdown (instance encounters). `/ekwl sync` shows the
+status, `/ekwl sync on|off` turns sharing on or off, and `/ekwl sync now`
+sends your list immediately. The **Next up** panel shows the sharing status.
 
-## 2026 port notes
+## Fixes
 
-- `## Interface: 120107, 120105, 16001, 16002` lets one TOC load on retail and
-  on Forever. Both clients run the Mainline UI code family.
-- `Compat.lua` picks `C_GuildInfo`, `C_FriendList`, `C_PartyInfo`,
-  `C_ChatInfo`, `C_CVar` and `ChatFrameUtil` where they exist and falls back
-  to the old globals otherwise.
-- Hiding whisper traffic from chat now uses a chat message event filter. The
-  old replacement of `ChatFrame_MessageEventHandler` relied on a function the
-  current chat code no longer has.
-- Whisper commands are ignored while chat is locked down (secret values in
-  instance encounters).
-- Removed templates were replaced: `OptionsCheckButtonTemplate` became
+- **Loads on current clients.** `## Interface: 120107, 120105, 16001, 16002`
+  lets one TOC load on retail and on Forever. Both clients run the Mainline UI
+  code family.
+- **Renamed to EKWaitlist2027.** The folder and TOC are `EKWaitlist2027`, and
+  the release zip creates that folder, so it loads without renaming.
+- **Options could not be turned off.** `SetChecked` now gets true/false. It
+  used to get 0/1, and current WoW treats 0 as checked, so checkboxes such as
+  Movable window re-checked themselves. Two raid/disable checks that compared
+  a true/false value with 1 never matched; fixed too.
+- **Movable window snapped back.** After you dragged it, the window returned
+  to its default spot, because the game's panel manager kept placing it. A
+  movable window is now taken out of the panel manager and its position is
+  saved, so it stays where you put it, also after reloads. `/ekwl reset`
+  clears the saved position.
+- **Classes.** Added Evoker. The class drop-down is built from the client
+  (`CLASS_SORT_ORDER`, `LOCALIZED_CLASS_NAMES_MALE`), so retail shows its 13
+  classes, Forever its 9, and future classes appear automatically.
+- **Current WoW APIs.** `Compat.lua` picks `C_GuildInfo`, `C_FriendList`,
+  `C_PartyInfo`, `C_ChatInfo`, `C_CVar` and `ChatFrameUtil` where they exist
+  and falls back to the old globals otherwise.
+- **Hiding whisper commands from chat** now uses a chat message event filter.
+  The old replacement of `ChatFrame_MessageEventHandler` relied on a function
+  the current chat code no longer has.
+- **Chat lockdown.** Whisper commands are ignored while chat is locked down
+  (secret values in instance encounters), instead of erroring.
+- **Removed templates replaced:** `OptionsCheckButtonTemplate` became
   `UICheckButtonTemplate`, `TabButtonTemplate` became
   `PanelTopTabButtonTemplate`, `CharacterFrameTabButtonTemplate` became
   `PanelTabButtonTemplate`, and the `<Backdrop>` element became
   `BackdropTemplate`.
 - `PlaySound` now uses `SOUNDKIT` IDs.
-- Checkboxes: `SetChecked` now gets true/false. It used to get 0/1, and
-  current WoW treats 0 as checked, so options could not be turned off.
-- Classes: added Evoker. The class drop-down is built from the client
-  (`CLASS_SORT_ORDER`, `LOCALIZED_CLASS_NAMES_MALE`), so retail shows its 13
-  classes, Forever its 9, and future classes appear automatically.
-- Announcements to say, yell, emote or a channel are sent right away instead of
-  through the whisper queue, because those chat types need a key press or click.
+- The removed `PARTY_MEMBERS_CHANGED` event is only registered where it
+  still exists.
+- Announcements to say, yell, emote or a channel are sent right away instead
+  of through the whisper queue, because those chat types need a key press or
+  click.
+
+## Tested so far, and not yet tested in game
+
+Checked without the game: Lua syntax and lint (luacheck) on every file and
+every XML script, the XML structure, the class list on retail and Forever,
+and the shared list (two simulated officers, merges, non-officer senders).
+
+Seen working in game (retail): the add-on loads and its window shows.
+
+Not yet tested in game:
+
+- the minimap button, opening at login and the AddOns-list icon,
+- turning options off, and the movable window keeping its position,
+- whisper commands, hiding them from chat, and behavior in chat lockdown,
+- inviting, /who lookups and announcements,
+- the Next up panel, bench clocks, Invite and Post status to guild,
+- sharing between two officers in a real guild,
+- anything on World of Warcraft: Forever beyond loading.
+
+## Changelog
+
+- **12.1.7** (2026-12-24): renamed to EKWaitlist2027 with a release zip;
+  fair bench rotation and Next up panel; shared officer list; movable window
+  keeps its position; minimap button, opening at login and EK icon; checkbox
+  fix; Evoker and a class list built from the client; retail Midnight and
+  World of Warcraft: Forever port.
+- Earlier versions: see the original documentation below and the history of
+  <https://github.com/Maddiefayee/EkWaitlist>.
 
 * * * * *
 

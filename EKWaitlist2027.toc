@@ -1,10 +1,10 @@
 ## Interface: 120107, 120105, 16001, 16002
 ## Version: 12.1.7
-## Title: EkWaitList
+## Title: EKWaitlist2027
 ## Author: Dargen (Guild: Eternal Keggers, Server: Norgannon); 'Q' (Guild: Undead and Fabulous, Server: Crushridge); Maddiefayee; 2026 retail + WoW Forever port by Raduk and Claude
 ## Notes: A wait list addon. Handles main and alternate character names. People can add/remove themselves using whisper commands. Names on the wait list can be accessed by the EkRaidAttend addon when attendance is taken.
 ## DefaultState: enabled
-## IconTexture: Interface\AddOns\EkWaitList\Media\EK
+## IconTexture: Interface\AddOns\EKWaitlist2027\Media\EK
 ## AddonCompartmentFunc: EkWaitList_OnAddonCompartmentClick
 ## X-Website: https://github.com/Maligzar/EKWaitlist2027
 ## X-Original: https://github.com/Maddiefayee/EkWaitlist
