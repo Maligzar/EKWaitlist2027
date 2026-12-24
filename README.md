@@ -67,9 +67,9 @@ minimap, or type `/ekwl`. `/ekwl minimap` shows or hides the button;
 EkWaitList - A World of Warcraft addon
 
 Addon: **EkWaitList**
- Author: Dargen/
- Guild: Eternal Keggers/
- Server: Norgannon/
+Author: Dargen
+Guild: Eternal Keggers
+Server: Norgannon
  
 * * * * *
 
