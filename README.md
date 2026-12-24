@@ -36,6 +36,40 @@ The window opens when you log in. Click the gold **EK** button on the minimap
 minimap, or type `/ekwl`. `/ekwl minimap` shows or hides the button;
 `/ekwl autoopen` turns opening at login on or off.
 
+## Fair bench rotation
+
+EkWaitList remembers how long each player has sat on the wait list since they
+last got into the raid ("owed" bench time), across sessions and weeks. Alts
+share their main's record (main names from guild notes). The clock only runs
+while you are online with the list.
+
+The **Next up** panel beside the window ranks the list by:
+
+1. the role the raid is short of (from assigned raid roles and your targets),
+2. owed bench time, longest first,
+3. attendance % (EkImport / EkRaidAttend data, when installed),
+4. wait list position.
+
+Click **Invite** to invite the top name, or **Post status to guild** to post a
+line such as `Waitlist: 4 waiting, need healer`. Both need a click, as Blizzard
+requires.
+
+Roles come from `/ekwl role <name> <tank|heal|dps|any>`, from a role word in
+the player's comment (for example "heal"), or from the class (hunters, mages,
+rogues and warlocks are dps). Set raid targets with `/ekwl need <tanks>
+<healers>` (default 2 and 4). `/ekwl bench` prints the full ranking.
+
+## Shared officer list
+
+Officers running EkWaitList share one wait list and its bench history over the
+guild addon channel. Only a guild rank that can speak in officer chat may
+change the shared list. Everyone else in the guild can view it. Each player
+on the list carries a change time, so two officers editing at once both keep
+their changes unless they edit the same player. Nothing is sent during chat
+lockdown (instance encounters). `/ekwl sync` shows the status, `/ekwl sync
+on|off` turns sharing on or off, and `/ekwl sync now` sends your list
+immediately.
+
 ## 2026 port notes
 
 - `## Interface: 120107, 120105, 16001, 16002` lets one TOC load on retail and

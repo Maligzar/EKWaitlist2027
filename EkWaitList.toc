@@ -32,4 +32,8 @@
 ## SavedVariables: EkWaitList_MinimapHide
 ## SavedVariables: EkWaitList_OpenOnLogin
 ## SavedVariables: EkWaitList_WindowPos
+## SavedVariables: EkWaitList_Bench
+## SavedVariables: EkWaitList_RoleTargets
+## SavedVariables: EkWaitList_SyncEnabled
+## SavedVariables: EkWaitList_SyncData
 EkWaitList.xml

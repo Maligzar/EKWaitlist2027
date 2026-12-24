@@ -887,6 +887,10 @@ function EkWaitList_Command(msg)
 		EkWaitList_Print2(EkWaitList_Slash1 .. " " .. EkWaitList_TEXT_Command_Help .. " -- " .. EkWaitList_TEXT_Help_Help);
 		EkWaitList_Print2(EkWaitList_Slash1 .. " minimap -- Show/hide the minimap button.");
 		EkWaitList_Print2(EkWaitList_Slash1 .. " autoopen -- Turn opening the window at login on/off.");
+		EkWaitList_Print2(EkWaitList_Slash1 .. " bench -- Show the fair bench ranking.");
+		EkWaitList_Print2(EkWaitList_Slash1 .. " role <name> <tank|heal|dps|any> -- Set a player's role.");
+		EkWaitList_Print2(EkWaitList_Slash1 .. " need <tanks> <healers> -- Set the raid's role targets.");
+		EkWaitList_Print2(EkWaitList_Slash1 .. " sync [on|off|now] -- Share the wait list with other officers.");
 		EkWaitList_Print2(EkWaitList_Slash1 .. " -- " .. EkWaitList_TEXT_Help_Window);
 
 	elseif (command == EkWaitList_TEXT_Command_Add) then
@@ -952,6 +956,12 @@ function EkWaitList_Command(msg)
 		-- - Enable printing of certain events and their arguments.
 		EkWaitList_Test = 1;
 		EkWaitList_Print("Test mode enabled.");
+
+	elseif (EkWaitList_Rotation and EkWaitList_Rotation.Command(command, rest)) then
+		-- role / need / bench (Rotation.lua)
+
+	elseif (EkWaitList_Sync and EkWaitList_Sync.Command(command, rest)) then
+		-- sync (Sync.lua)
 
 	else
 		EkWaitList_ShowInvalid();
