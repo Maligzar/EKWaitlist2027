@@ -1,4 +1,4 @@
--- luacheck config for EkWaitList (WoW Lua 5.1). Run: luacheck Compat.lua localization.lua EkWaitList.lua
+-- luacheck config for EkWaitList (WoW Lua 5.1). Run: luacheck Compat.lua localization.lua EkWaitList.lua MinimapButton.lua
 std = "lua51"
 max_line_length = false
 unused = false
@@ -21,6 +21,7 @@ read_globals = {
 	"ChatFrameUtil", "issecretvalue", "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "WOW_PROJECT_CAMELOT",
 	"GetCVar", "SetCVar", "GuildRoster", "SetGuildRosterShowOffline", "GetGuildRosterShowOffline",
 	"SendWho", "InviteUnit", "InviteByName", "ChatFrame_SendTell", "SendChatMessage",
-	"ChatFrame_AddMessageEventFilter",
+	"ChatFrame_AddMessageEventFilter", "Minimap", "CreateFrame", "GameFontNormal", "GetCursorPosition",
+	"LOCALIZED_CLASS_NAMES_MALE", "CLASS_SORT_ORDER", "C_CreatureInfo",
 	"EkCheck_RegisterAddon", "EkImport_Get_Attendance1", "EkImport_Get_ImportDate", "EkImport_UIPercent",
 }

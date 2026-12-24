@@ -571,6 +571,12 @@ function EkWaitList_OnEvent(self, event, ...)
 			if (EkCheck_RegisterAddon) then
 				EkCheck_RegisterAddon(EkWaitList_EkCheck_Config);
 			end
+
+			-- 2026: minimap button, and open the window at login.
+			EkWaitList_MinimapButton_Create();
+			if (EkWaitList_OpenOnLogin == 1) then
+				EkWaitList_UIShow();
+			end
 		end
 		return;
 	end
@@ -884,6 +890,8 @@ function EkWaitList_Command(msg)
 		EkWaitList_Print2(EkWaitList_Slash1 .. " " .. EkWaitList_TEXT_Command_Reset .. " -- " .. EkWaitList_TEXT_Help_Reset);
 		EkWaitList_Print2(EkWaitList_Slash1 .. " " .. EkWaitList_TEXT_Command_Announce .. " <" .. EkWaitList_TEXT_HELP_Text_Channel .. "> -- " .. EkWaitList_TEXT_Help_Announce .. " " .. EkWaitList_GetAnnounceKeywords());
 		EkWaitList_Print2(EkWaitList_Slash1 .. " " .. EkWaitList_TEXT_Command_Help .. " -- " .. EkWaitList_TEXT_Help_Help);
+		EkWaitList_Print2(EkWaitList_Slash1 .. " minimap -- Show/hide the minimap button.");
+		EkWaitList_Print2(EkWaitList_Slash1 .. " autoopen -- Turn opening the window at login on/off.");
 		EkWaitList_Print2(EkWaitList_Slash1 .. " -- " .. EkWaitList_TEXT_Help_Window);
 
 	elseif (command == EkWaitList_TEXT_Command_Add) then
@@ -895,6 +903,14 @@ function EkWaitList_Command(msg)
 			-- Add specified player to the wait list.
 			EkWaitList_Command_Waitlist_Add(name);
 		end
+
+	elseif (command == "minimap") then
+		-- Show/hide the minimap button.
+		EkWaitList_MinimapButton_Toggle();
+
+	elseif (command == "autoopen") then
+		-- Turn opening the window at login on/off.
+		EkWaitList_AutoOpen_Toggle();
 
 	elseif (command == EkWaitList_TEXT_Command_ReloadUI) then
 		-- Reload user interface.
@@ -2219,8 +2235,8 @@ function EkWaitList_OptionsFrame_OnShow()
 		EkWaitList_OptionsFrame_MainNameNoteDropDown_Update();
 		EkWaitList_OptionsFrame_MainNameStartEB_Update();
 		EkWaitList_OptionsFrame_MainNameEndEB_Update();
-		EkWaitList_OptionsFrame_ShowTooltipsCB:SetChecked(EkWaitList_ShowTooltips);
-		EkWaitList_OptionsFrame_ShowAtCursorCB:SetChecked(EkWaitList_ShowAtCursor);
+		EkWaitList_OptionsFrame_ShowTooltipsCB:SetChecked(EkWaitList_ShowTooltips == 1);
+		EkWaitList_OptionsFrame_ShowAtCursorCB:SetChecked(EkWaitList_ShowAtCursor == 1);
 		EkWaitList_OptionsFrame_ShowAtCursorCB_Update();
 
 	end
@@ -2267,7 +2283,7 @@ function EkWaitList_OptionsFrame_MovableCB_Update()
 	-- ----------
 	local CB = EkWaitList_OptionsFrame_MovableCB;
 
-	CB:SetChecked(EkWaitList_MovableWindow);
+	CB:SetChecked(EkWaitList_MovableWindow == 1);
 end
 
 -- ----------
@@ -2295,7 +2311,7 @@ function EkWaitList_OptionsFrame_RemoveUponJoinCB_Update()
 	-- ----------
 	local CB = EkWaitList_OptionsFrame_RemoveUponJoinCB;
 
-	CB:SetChecked(EkWaitList_RemoveUponJoin);
+	CB:SetChecked(EkWaitList_RemoveUponJoin == 1);
 end
 
 -- ----------
@@ -2331,13 +2347,13 @@ function EkWaitList_OptionsFrame_MainNameUseCB_Update()
 	local endEB = EkWaitList_OptionsFrame_MainNameEndEB;
 
 	if (EkWaitList_MainNameUse == 0) then
-		useCB:SetChecked(0);
+		useCB:SetChecked(false);
 --		DDbutton:Disable();
 		DDframe:Hide();
 		startEB:Hide();
 		endEB:Hide();
 	else
-		useCB:SetChecked(1);
+		useCB:SetChecked(true);
 --		DDbutton:Enable();
 		DDframe:Show();
 		startEB:Show();
@@ -2554,7 +2570,7 @@ function EkWaitList_OptionsFrame_ShowTooltipsCB_Update()
 	-- ----------
 	local CB = EkWaitList_OptionsFrame_ShowTooltipsCB;
 
-	CB:SetChecked(EkWaitList_ShowTooltips);
+	CB:SetChecked(EkWaitList_ShowTooltips == 1);
 end
 
 -- ----------
@@ -2621,7 +2637,7 @@ function EkWaitList_OptionsFrame_WhisperCB_Update()
 	local CB9 = EkWaitList_OptionsFrame_WhisperCommentCB;
 
 	if (EkWaitList_Whispers_wlCommands == 0) then
-		CB:SetChecked(0);
+		CB:SetChecked(false);
 		CB1:Disable();
 		CB2:Disable();
 		CB3:Disable();
@@ -2632,7 +2648,7 @@ function EkWaitList_OptionsFrame_WhisperCB_Update()
 		CB8:Disable();
 		CB9:Disable();
 	else
-		CB:SetChecked(1);
+		CB:SetChecked(true);
 		CB1:Enable();
 		CB2:Enable();
 		CB3:Enable();
@@ -2666,9 +2682,9 @@ function EkWaitList_OptionsFrame_WhisperIncomingCB_Update()
 	local CB = EkWaitList_OptionsFrame_WhisperIncomingCB;
 
 	if (EkWaitList_Whispers_wlIncoming == 0) then
-		CB:SetChecked(0);
+		CB:SetChecked(false);
 	else
-		CB:SetChecked(1);
+		CB:SetChecked(true);
 	end
 end
 
@@ -2693,9 +2709,9 @@ function EkWaitList_OptionsFrame_WhisperOutgoingCB_Update()
 	local CB = EkWaitList_OptionsFrame_WhisperOutgoingCB;
 
 	if (EkWaitList_Whispers_wlOutgoing == 0) then
-		CB:SetChecked(0);
+		CB:SetChecked(false);
 	else
-		CB:SetChecked(1);
+		CB:SetChecked(true);
 	end
 end
 
@@ -2720,9 +2736,9 @@ function EkWaitList_OptionsFrame_WhisperNonGuildCB_Update()
 	local CB = EkWaitList_OptionsFrame_WhisperNonGuildCB;
 
 	if (EkWaitList_Whispers_wlNonGuild == 0) then
-		CB:SetChecked(0);
+		CB:SetChecked(false);
 	else
-		CB:SetChecked(1);
+		CB:SetChecked(true);
 	end
 end
 
@@ -2755,9 +2771,9 @@ function EkWaitList_OptionsFrame_WhisperHelpCB_Update()
 	local CB = EkWaitList_OptionsFrame_WhisperHelpCB;
 
 	if (EkWaitList_Whispers_waitlist["help"]["enabled"] == 0) then
-		CB:SetChecked(0);
+		CB:SetChecked(false);
 	else
-		CB:SetChecked(1);
+		CB:SetChecked(true);
 	end
 end
 
@@ -2790,9 +2806,9 @@ function EkWaitList_OptionsFrame_WhisperWhoCB_Update()
 	local CB = EkWaitList_OptionsFrame_WhisperWhoCB;
 
 	if (EkWaitList_Whispers_waitlist["who"]["enabled"] == 0) then
-		CB:SetChecked(0);
+		CB:SetChecked(false);
 	else
-		CB:SetChecked(1);
+		CB:SetChecked(true);
 	end
 end
 
@@ -2825,9 +2841,9 @@ function EkWaitList_OptionsFrame_WhisperAddCB_Update()
 	local CB = EkWaitList_OptionsFrame_WhisperAddCB;
 
 	if (EkWaitList_Whispers_waitlist["add"]["enabled"] == 0) then
-		CB:SetChecked(0);
+		CB:SetChecked(false);
 	else
-		CB:SetChecked(1);
+		CB:SetChecked(true);
 	end
 end
 
@@ -2860,9 +2876,9 @@ function EkWaitList_OptionsFrame_WhisperMainCB_Update()
 	local CB = EkWaitList_OptionsFrame_WhisperMainCB;
 
 	if (EkWaitList_Whispers_waitlist["main"]["enabled"] == 0) then
-		CB:SetChecked(0);
+		CB:SetChecked(false);
 	else
-		CB:SetChecked(1);
+		CB:SetChecked(true);
 	end
 end
 
@@ -2895,9 +2911,9 @@ function EkWaitList_OptionsFrame_WhisperRemoveCB_Update()
 	local CB = EkWaitList_OptionsFrame_WhisperRemoveCB;
 
 	if (EkWaitList_Whispers_waitlist["remove"]["enabled"] == 0) then
-		CB:SetChecked(0);
+		CB:SetChecked(false);
 	else
-		CB:SetChecked(1);
+		CB:SetChecked(true);
 	end
 end
 
@@ -2930,9 +2946,9 @@ function EkWaitList_OptionsFrame_WhisperCommentCB_Update()
 	local CB = EkWaitList_OptionsFrame_WhisperCommentCB;
 
 	if (EkWaitList_Whispers_waitlist["comment"]["enabled"] == 0) then
-		CB:SetChecked(0);
+		CB:SetChecked(false);
 	else
-		CB:SetChecked(1);
+		CB:SetChecked(true);
 	end
 end
 
@@ -7008,7 +7024,7 @@ function EkWaitList_PromptFrame_OnShow()
 	disableText:Hide();
 
 	disableCB:Hide();
-	disableCB:SetChecked(0);
+	disableCB:SetChecked(false);
 
 	if (EkWaitList_InRaid()) then
 		-- Do not prompt again while in this raid.
@@ -7020,7 +7036,7 @@ function EkWaitList_PromptFrame_OnShow()
 	disableRaidText:Hide();
 
 	disableRaidCB:Hide();
-	disableRaidCB:SetChecked(0);
+	disableRaidCB:SetChecked(false);
 
 	if (EkWaitList_PromptFrame_Mode == EkWaitList_PROMPT_WAITLIST_JOIN) then
 		header:SetText("EkWaitList");
@@ -7132,12 +7148,12 @@ function EkWaitList_PromptFrame_UpdateVars()
 	local raidChecked = raidCB:GetChecked();
 
 	if (EkWaitList_PromptFrame_Mode == EkWaitList_PROMPT_WAITLIST_JOIN) then
-		if (raidChecked == 1) then
+		if (raidChecked) then
 			EkWaitList_DisabledRaidPrompts[EkWaitList_PromptFrame_Mode] = 1;
 		end
 
 	elseif (EkWaitList_PromptFrame_Mode == EkWaitList_PROMPT_WAITLIST_SENT) then
-		if (raidChecked == 1) then
+		if (raidChecked) then
 			EkWaitList_DisabledRaidPrompts[EkWaitList_PromptFrame_Mode] = 1;
 		end
 	end

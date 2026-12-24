@@ -5,7 +5,7 @@ This repository contains two kinds of material with different licensing.
 
 1. The 2026 retail Midnight + World of Warcraft: Forever port
    ------------------------------------------------------------
-   Compat.lua, .luacheckrc, and the 2026 modifications to EkWaitList.lua,
+   Compat.lua, MinimapButton.lua, Media/EK.tga, .luacheckrc, and the 2026 modifications to EkWaitList.lua,
    EkWaitList.xml, EkWaitList.toc and README.md (as recorded in this
    repository's git history from 2026 onward) are licensed under the MIT
    License below.

@@ -2,7 +2,8 @@
 
 	<Script file="localization.lua"/>
 	<Script file="Compat.lua"/>
-	<Script file="EkWaitList.lua"/>
+	<Script file="EkWaitList.lua"/>
+	<Script file="MinimapButton.lua"/>
 
 	<Button name="EkWaitList_UIPanelButtonTemplateSmall" virtual="true">
 		<NormalFont style="GameFontNormalSmall"/>

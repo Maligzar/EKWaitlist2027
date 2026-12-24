@@ -28,8 +28,13 @@ to license it.
 3. Move it into the client's AddOns folder:
    - Retail: `World of Warcraft\_retail_\Interface\AddOns\EkWaitList`
    - Forever: `World of Warcraft\_forever_\Interface\AddOns\EkWaitList`
-4. Start the game, open AddOns on the character screen and check that
-   EkWaitList is enabled. Type `/ekwl` to open the window.
+4. Restart the game fully (it only reads the AddOns folder at startup), open
+   AddOns on the character screen and check that EkWaitList is enabled.
+
+The window opens when you log in. Click the gold **EK** button on the minimap
+(right-click for options, drag to move it), use the add-ons menu by the
+minimap, or type `/ekwl`. `/ekwl minimap` shows or hides the button;
+`/ekwl autoopen` turns opening at login on or off.
 
 ## 2026 port notes
 
@@ -49,6 +54,8 @@ to license it.
   `PanelTabButtonTemplate`, and the `<Backdrop>` element became
   `BackdropTemplate`.
 - `PlaySound` now uses `SOUNDKIT` IDs.
+- Checkboxes: `SetChecked` now gets true/false. It used to get 0/1, and
+  current WoW treats 0 as checked, so options could not be turned off.
 - Classes: added Evoker. The class drop-down is built from the client
   (`CLASS_SORT_ORDER`, `LOCALIZED_CLASS_NAMES_MALE`), so retail shows its 13
   classes, Forever its 9, and future classes appear automatically.
