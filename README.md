@@ -1,3 +1,59 @@
+# EKWaitlist2027: EkWaitList for WoW retail (Midnight) and World of Warcraft: Forever
+
+An update of **EkWaitList**, a raid wait-list add-on, so one codebase loads on
+both retail World of Warcraft (Midnight 12.1.x) and World of Warcraft: Forever
+(1.60.x). Behavior is unchanged; the original documentation follows below.
+
+## Credits
+
+- **Dargen** (guild Eternal Keggers, server Norgannon): original author of EkWaitList.
+- **'Q'** (guild Undead and Fabulous, server Crushridge).
+- **Maddiefayee** (Maddie) continued it at <https://github.com/Maddiefayee/EkWaitlist>
+  (Demon Hunter class support, fixes). This repository is seeded from that
+  repository, with its full history kept.
+- **Raduk** and **Claude** (Anthropic): 2026 port to retail Midnight and
+  World of Warcraft: Forever.
+
+## License
+
+See [LICENSE](LICENSE). The 2026 port changes are MIT-licensed. The original
+code has no license, so it stays under its authors' copyright until they agree
+to license it.
+
+## Install
+
+1. Download this repository (Code > Download ZIP) and extract it.
+2. Rename the extracted folder to exactly `EkWaitList`. The folder name must
+   match `EkWaitList.toc`.
+3. Move it into the client's AddOns folder:
+   - Retail: `World of Warcraft\_retail_\Interface\AddOns\EkWaitList`
+   - Forever: `World of Warcraft\_forever_\Interface\AddOns\EkWaitList`
+4. Start the game, open AddOns on the character screen and check that
+   EkWaitList is enabled. Type `/ekwl` to open the window.
+
+## 2026 port notes
+
+- `## Interface: 120107, 120105, 16001, 16002` lets one TOC load on retail and
+  on Forever. Both clients run the Mainline UI code family.
+- `Compat.lua` picks `C_GuildInfo`, `C_FriendList`, `C_PartyInfo`,
+  `C_ChatInfo`, `C_CVar` and `ChatFrameUtil` where they exist and falls back
+  to the old globals otherwise.
+- Hiding whisper traffic from chat now uses a chat message event filter. The
+  old replacement of `ChatFrame_MessageEventHandler` relied on a function the
+  current chat code no longer has.
+- Whisper commands are ignored while chat is locked down (secret values in
+  instance encounters).
+- Removed templates were replaced: `OptionsCheckButtonTemplate` became
+  `UICheckButtonTemplate`, `TabButtonTemplate` became
+  `PanelTopTabButtonTemplate`, `CharacterFrameTabButtonTemplate` became
+  `PanelTabButtonTemplate`, and the `<Backdrop>` element became
+  `BackdropTemplate`.
+- `PlaySound` now uses `SOUNDKIT` IDs.
+- Announcements to say, yell, emote or a channel are sent right away instead of
+  through the whisper queue, because those chat types need a key press or click.
+
+* * * * *
+
 EkWaitList - A World of Warcraft addon
 
 Addon: **EkWaitList**\

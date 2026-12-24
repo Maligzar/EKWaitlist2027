@@ -1,6 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/..\FrameXML\UI.xsd">
 
 	<Script file="localization.lua"/>
+	<Script file="Compat.lua"/>
 	<Script file="EkWaitList.lua"/>
 
 	<Button name="EkWaitList_UIPanelButtonTemplateSmall" virtual="true">
@@ -13,7 +14,7 @@
 		<HighlightTexture inherits="UIPanelButtonHighlightTexture"/>
 	</Button>
 
-	<Button name="EkWaitList_Frame_TabTemplate" inherits="CharacterFrameTabButtonTemplate" virtual="true">
+	<Button name="EkWaitList_Frame_TabTemplate" inherits="PanelTabButtonTemplate" virtual="true">
 		<Scripts>
 			<OnClick>
 				-- OnClick(self, button, down)
@@ -137,12 +138,12 @@
 			<OnClick>
 				-- OnClick(self, button, down)
 				EkWaitList_WaitFrame_Button_OnClick(self, button);
-				PlaySound("igMainMenuOptionCheckBoxOn");
+				PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 			</OnClick>
 			<OnDoubleClick>
 				-- OnDoubleClick(self, button)
 				EkWaitList_WaitFrame_Button_OnDoubleClick(self, button);
-				PlaySound("igMainMenuOptionCheckBoxOn");
+				PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 			</OnDoubleClick>
 			<OnEnter>
 				-- OnEnter(self, motion)
@@ -601,7 +602,7 @@
 					</Layer>
 				</Layers>
 				<Frames>
-					<Button name="EkWaitList_OptionsFrame_ToggleTab1" inherits="TabButtonTemplate" text="EkWaitList_TEXT_Options_Page1_Tab" id="1">
+					<Button name="EkWaitList_OptionsFrame_ToggleTab1" inherits="PanelTopTabButtonTemplate" text="EkWaitList_TEXT_Options_Page1_Tab" id="1">
 						<Anchors>
 							<Anchor point="TOPLEFT" relativeTo="EkWaitList_OptionsFrame_">
 								<Offset>
@@ -610,15 +611,15 @@
 							</Anchor>
 						</Anchors>
 						<Scripts>
-							<OnLoad>
+							<OnLoad inherit="append">
 								-- OnLoad(self)
 								PanelTemplates_SelectTab(self);
 								PanelTemplates_TabResize(self, 0);
-								_G[self:GetName().."HighlightTexture"]:SetWidth(self:GetTextWidth() + 31);
+								local hl = _G[self:GetName().."HighlightTexture"]; if (hl) then hl:SetWidth(self:GetTextWidth() + 31); end
 							</OnLoad>
 						</Scripts>
 					</Button>
-					<Button name="EkWaitList_OptionsFrame_ToggleTab2" inherits="TabButtonTemplate" text="EkWaitList_TEXT_Options_Page2_Tab" id="2">
+					<Button name="EkWaitList_OptionsFrame_ToggleTab2" inherits="PanelTopTabButtonTemplate" text="EkWaitList_TEXT_Options_Page2_Tab" id="2">
 						<Anchors>
 							<Anchor point="LEFT" relativeTo="EkWaitList_OptionsFrame_ToggleTab1" relativePoint="RIGHT">
 								<Offset>
@@ -627,7 +628,7 @@
 							</Anchor>
 						</Anchors>
 						<Scripts>
-							<OnShow>
+							<OnShow inherit="append">
 								-- OnShow(self)
 								PanelTemplates_DeselectTab(self);
 							</OnShow>
@@ -638,7 +639,7 @@
 							</OnClick>
 						</Scripts>
 					</Button>
-					<CheckButton name="EkWaitList_OptionsFrame_MovableCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_MovableCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_MovableText">
 								<Offset>
@@ -667,7 +668,7 @@
 							</OnLeave>
 						</Scripts>
 					</CheckButton>
-					<CheckButton name="EkWaitList_OptionsFrame_WhisperCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_WhisperCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_WhisperText">
 								<Offset>
@@ -696,7 +697,7 @@
 							</OnLeave>
 						</Scripts>
 					</CheckButton>
-					<CheckButton name="EkWaitList_OptionsFrame_WhisperIncomingCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_WhisperIncomingCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_WhisperIncomingText">
 								<Offset>
@@ -725,7 +726,7 @@
 							</OnLeave>
 						</Scripts>
 					</CheckButton>
-					<CheckButton name="EkWaitList_OptionsFrame_WhisperOutgoingCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_WhisperOutgoingCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_WhisperOutgoingText">
 								<Offset>
@@ -754,7 +755,7 @@
 							</OnLeave>
 						</Scripts>
 					</CheckButton>
-					<CheckButton name="EkWaitList_OptionsFrame_WhisperNonGuildCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_WhisperNonGuildCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_WhisperNonGuildText">
 								<Offset>
@@ -783,7 +784,7 @@
 							</OnLeave>
 						</Scripts>
 					</CheckButton>
-					<CheckButton name="EkWaitList_OptionsFrame_WhisperHelpCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_WhisperHelpCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_WhisperHelpText">
 								<Offset>
@@ -812,7 +813,7 @@
 							</OnLeave>
 						</Scripts>
 					</CheckButton>
-					<CheckButton name="EkWaitList_OptionsFrame_WhisperWhoCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_WhisperWhoCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_WhisperWhoText">
 								<Offset>
@@ -841,7 +842,7 @@
 							</OnLeave>
 						</Scripts>
 					</CheckButton>
-					<CheckButton name="EkWaitList_OptionsFrame_WhisperAddCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_WhisperAddCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_WhisperAddText">
 								<Offset>
@@ -870,7 +871,7 @@
 							</OnLeave>
 						</Scripts>
 					</CheckButton>
-					<CheckButton name="EkWaitList_OptionsFrame_WhisperMainCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_WhisperMainCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_WhisperMainText">
 								<Offset>
@@ -899,7 +900,7 @@
 							</OnLeave>
 						</Scripts>
 					</CheckButton>
-					<CheckButton name="EkWaitList_OptionsFrame_WhisperRemoveCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_WhisperRemoveCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_WhisperRemoveText">
 								<Offset>
@@ -928,7 +929,7 @@
 							</OnLeave>
 						</Scripts>
 					</CheckButton>
-					<CheckButton name="EkWaitList_OptionsFrame_WhisperCommentCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_WhisperCommentCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_WhisperCommentText">
 								<Offset>
@@ -1048,7 +1049,7 @@
 					</Layer>
 				</Layers>
 				<Frames>
-					<Button name="EkWaitList_OptionsFrame2_ToggleTab1" inherits="TabButtonTemplate" text="EkWaitList_TEXT_Options_Page1_Tab" id="1">
+					<Button name="EkWaitList_OptionsFrame2_ToggleTab1" inherits="PanelTopTabButtonTemplate" text="EkWaitList_TEXT_Options_Page1_Tab" id="1">
 						<Anchors>
 							<Anchor point="TOPLEFT" relativeTo="EkWaitList_OptionsFrame2_">
 								<Offset>
@@ -1057,7 +1058,7 @@
 							</Anchor>
 						</Anchors>
 						<Scripts>
-							<OnShow>
+							<OnShow inherit="append">
 								-- OnShow(self)
 								PanelTemplates_DeselectTab(self);
 							</OnShow>
@@ -1068,7 +1069,7 @@
 							</OnClick>
 						</Scripts>
 					</Button>
-					<Button name="EkWaitList_OptionsFrame2_ToggleTab2" inherits="TabButtonTemplate" text="EkWaitList_TEXT_Options_Page2_Tab" id="2">
+					<Button name="EkWaitList_OptionsFrame2_ToggleTab2" inherits="PanelTopTabButtonTemplate" text="EkWaitList_TEXT_Options_Page2_Tab" id="2">
 						<Anchors>
 							<Anchor point="LEFT" relativeTo="EkWaitList_OptionsFrame2_ToggleTab1" relativePoint="RIGHT">
 								<Offset>
@@ -1077,15 +1078,15 @@
 							</Anchor>
 						</Anchors>
 						<Scripts>
-							<OnLoad>
+							<OnLoad inherit="append">
 								-- OnLoad(self)
 								PanelTemplates_SelectTab(self);
 								PanelTemplates_TabResize(self, 0);
-								_G[self:GetName().."HighlightTexture"]:SetWidth(self:GetTextWidth() + 31);
+								local hl = _G[self:GetName().."HighlightTexture"]; if (hl) then hl:SetWidth(self:GetTextWidth() + 31); end
 							</OnLoad>
 						</Scripts>
 					</Button>
-					<CheckButton name="EkWaitList_OptionsFrame_RemoveUponJoinCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_RemoveUponJoinCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_RemoveUponJoinText">
 								<Offset>
@@ -1114,7 +1115,7 @@
 							</OnLeave>
 						</Scripts>
 					</CheckButton>
-					<CheckButton name="EkWaitList_OptionsFrame_MainNameUseCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_MainNameUseCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_MainNameUseText">
 								<Offset>
@@ -1349,7 +1350,7 @@
 						</Scripts>
 						<FontString inherits="ChatFontNormal"/>
 					</EditBox>
-					<CheckButton name="EkWaitList_OptionsFrame_ShowTooltipsCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_ShowTooltipsCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_ShowTooltipsText">
 								<Offset>
@@ -1378,7 +1379,7 @@
 							</OnLeave>
 						</Scripts>
 					</CheckButton>
-					<CheckButton name="EkWaitList_OptionsFrame_ShowAtCursorCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+					<CheckButton name="EkWaitList_OptionsFrame_ShowAtCursorCB" hidden="false" inherits="UICheckButtonTemplate">
 						<Anchors>
 							<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_OptionsFrame_ShowAtCursorText">
 								<Offset>
@@ -1713,7 +1714,7 @@
 							<OnClick>
 								-- OnClick(self, button, down)
 								EkWaitList_WaitFrame_ToggleTimeButton_OnClick();
-								PlaySound("igMainMenuOptionCheckBoxOn");
+								PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 							</OnClick>
 							<OnEnter>
 								-- OnEnter(self, motion)
@@ -1761,7 +1762,7 @@
 							<OnClick>
 								-- OnClick(self, button, down)
 								EkWaitList_WaitFrame_ToggleButton_OnClick();
-								PlaySound("igMainMenuOptionCheckBoxOn");
+								PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 							</OnClick>
 							<OnEnter>
 								-- OnEnter(self, motion)
@@ -2589,24 +2590,16 @@
 		</Scripts>
 	</Frame>
 
-	<Frame name="EkWaitList_PromptFrame_" toplevel="true" frameStrata="DIALOG" movable="true" enableMouse="true" hidden="true" parent="UIParent">
+	<Frame name="EkWaitList_PromptFrame_" inherits="BackdropTemplate" toplevel="true" frameStrata="DIALOG" movable="true" enableMouse="true" hidden="true" parent="UIParent">
 		<Size>
 			<AbsDimension x="325" y="170"/>
 		</Size>
 		<Anchors>
 			<Anchor point="CENTER" relativeTo="UIParent"/>
 		</Anchors>
-		<Backdrop bgFile="Interface\DialogFrame\UI-DialogBox-Background" edgeFile="Interface\DialogFrame\UI-DialogBox-Border" tile="true">
-			<BackgroundInsets>
-				<AbsInset left="11" right="12" top="12" bottom="11"/>
-			</BackgroundInsets>
-			<TileSize>
-				<AbsValue val="32"/>
-			</TileSize>
-			<EdgeSize>
-				<AbsValue val="32"/>
-			</EdgeSize>
-		</Backdrop>
+		<KeyValues>
+			<KeyValue key="backdropInfo" value="BACKDROP_DIALOG_32_32" type="global"/>
+		</KeyValues>
 		<Layers>
 			<Layer level="ARTWORK">
 				<Texture name="$parentHeaderTexture" file="Interface\DialogFrame\UI-DialogBox-Header">
@@ -2711,7 +2704,7 @@
 					</OnClick>
 				</Scripts>
 			</Button>
-			<CheckButton name="$parentDisableRaidCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+			<CheckButton name="$parentDisableRaidCB" hidden="false" inherits="UICheckButtonTemplate">
 				<Anchors>
 					<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_PromptFrame_DisableRaidText">
 						<Offset>
@@ -2740,7 +2733,7 @@
 					</OnLeave>
 				</Scripts>
 			</CheckButton>
-			<CheckButton name="$parentDisableCB" hidden="false" inherits="OptionsCheckButtonTemplate">
+			<CheckButton name="$parentDisableCB" hidden="false" inherits="UICheckButtonTemplate">
 				<Anchors>
 					<Anchor point="RIGHT" relativePoint="LEFT" relativeTo="EkWaitList_PromptFrame_DisableText">
 						<Offset>

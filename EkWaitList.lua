@@ -1,16 +1,32 @@
 --[[
 --
---  EkWaitList 8.2
+--  EkWaitList 12.1.7 (retail + WoW Forever)
 --
 --  Refer to index.html for documentation and complete change history.
 --
---  Author: Dargen of Eternal Keggers, Terenas.
+--  Author: Dargen of Eternal Keggers, Norgannon.
+--  Also:   'Q' of Undead and Fabulous, Crushridge; Maddiefayee (continued it).
+--  2026 retail + WoW Forever port: Raduk and Claude.
 --          http://www.eternalkeggers.net
 --
 --  Addons: http://www.wowinterface.com/portal.php?uid=25131
 --          http://my.curse.com/dargen/projects/
 --
 --]]
+
+-- ------
+-- Client compatibility (retail Midnight + World of Warcraft: Forever). See Compat.lua.
+-- ------
+local Compat = EkWaitList_Compat;
+local GuildRoster = Compat.GuildRoster;
+local SetGuildRosterShowOffline = Compat.SetGuildRosterShowOffline;
+local GetGuildRosterShowOffline = Compat.GetGuildRosterShowOffline;
+local SendWho = Compat.SendWho;
+local InviteUnit = Compat.InviteUnit;
+local ChatFrame_SendTell = Compat.SendTell;
+local SendChatMessage = Compat.SendChatMessage;
+local GetCVar = Compat.GetCVar;
+local SetCVar = Compat.SetCVar;
 
 -- ------
 -- Saved variables
@@ -48,7 +64,7 @@ EkWaitList_ShowWaitTime = 0;  -- 1==Show wait time, 0==Show added time.
 -- ------
 -- Variables not saved.
 -- ------
-EkWaitList_Version = "8.2"; -- 7/3/2019
+EkWaitList_Version = "12.1.7"; -- 2026-12-24: retail Midnight + WoW Forever port (was 8.2, 7/3/2019)
 
 EkWaitList_Slash1 = "/ekwl";
 EkWaitList_Slash2 = "/ekwaitlist";
@@ -396,7 +412,7 @@ function EkWaitList_OnLoad(self)
 	self:RegisterEvent("CHAT_MSG_WHISPER"); 
 	self:RegisterEvent("CHAT_MSG_WHISPER_INFORM"); 
 	self:RegisterEvent("GUILD_ROSTER_UPDATE");
-	self:RegisterEvent("PARTY_MEMBERS_CHANGED");
+	Compat.RegisterEventIfValid(self, "PARTY_MEMBERS_CHANGED");  -- removed in 5.0; skipped where invalid
 	self:RegisterEvent("GROUP_ROSTER_UPDATE");
 	self:RegisterEvent("PLAYER_LOGIN"); 
 
@@ -413,7 +429,7 @@ function EkWaitList_ShowVersion(print2)
 	-- --------------
 	-- Display current version of the addon.
 	-- --------------
-	local text = "EkWaitList " .. EkWaitList_Version .. " by Dargen, Eternal Keggers, Terenas."
+	local text = "EkWaitList " .. EkWaitList_Version .. " by Dargen (Eternal Keggers, Norgannon), 'Q' (Undead and Fabulous, Crushridge) and Maddiefayee; 2026 port by Raduk and Claude."
 	if (print2) then
 		EkWaitList_Print2(text);
 	else
@@ -539,6 +555,11 @@ function EkWaitList_OnEvent(self, event, ...)
 		-- ----
 		local text, player = ...;
 
+		-- Text and sender are secret during chat messaging lockdown (Midnight / Forever); they cannot be parsed then.
+		if (Compat.IsSecret(text) or Compat.IsSecret(player)) then
+			return;
+		end
+
 		if (EkWaitList_Whispers_wlCommands == 1) then
 
 			-- Test for the wait list command...
@@ -604,16 +625,19 @@ function EkWaitList_OnEvent(self, event, ...)
 end
 
 
--- Hook
-EkWaitList_oldChatFrame_MessageEventHandler = ChatFrame_MessageEventHandler;
-function EkWaitList_newChatFrame_MessageEventHandler(self, event, ...)
+-- Chat frame filter (replaces the old ChatFrame_MessageEventHandler replacement hook,
+-- which no longer exists in the Mainline chat code). Returns true to hide the message.
+function EkWaitList_ChatFrame_MessageFilter(self, event, ...)
 	-- ----------
-	-- Handle chat frame events.
+	-- Hide EkWaitList whisper traffic from the chat frames.
 	-- ----------
+	local text = ...;
+	if (type(text) ~= "string" or Compat.IsSecret(text)) then
+		return false;
+	end
 
 	if (event == "CHAT_MSG_WHISPER") then
 		-- Prevent incoming wait list whispers from appearing in the chat frame.
-		local text = ...;
 		if (EkWaitList_Whispers_wlCommands == 1 and EkWaitList_Whispers_wlIncoming == 0) then
 
 			-- Test for the wait list command...
@@ -628,7 +652,7 @@ function EkWaitList_newChatFrame_MessageEventHandler(self, event, ...)
 
 				for k, v in pairs(EkWaitList_Whispers_waitlist) do
 					if (v["keyword"] == strlower(cmd)) then
-						return;
+						return true;
 					end
 				end
 			end
@@ -637,29 +661,29 @@ function EkWaitList_newChatFrame_MessageEventHandler(self, event, ...)
 		-- Prevent incoming wait list data from appearing in the chat frame.
 		local pos1, pos2, cmd, msg = string.find(text, "^" .. EkWaitList_AddonName .. " %*(%u+)%* (.*)$");
 		if (cmd and msg) then
-			return;
+			return true;
 		end
 
 	elseif (event == "CHAT_MSG_WHISPER_INFORM") then
 		-- Prevent outgoing wait list whisper text from appearing in the chat frame.
-		local text = ...;
 		if (EkWaitList_Whispers_wlCommands == 1 and EkWaitList_Whispers_wlOutgoing == 0) then
 			-- Try and match with the addon name
 			if (strsub(text, 1, strlen(EkWaitList_AddonName)) == EkWaitList_AddonName) then
-				return;
+				return true;
 			end
 		end
 
 		-- Prevent outgoing wait list data from appearing in the chat frame.
 		local pos1, pos2, cmd, msg = string.find(text, "^" .. EkWaitList_AddonName .. " %*(%u+)%* (.*)$");
 		if (cmd and msg) then
-			return;
+			return true;
 		end
 	end
 
-	EkWaitList_oldChatFrame_MessageEventHandler(self, event, ...);
+	return false;
 end
-ChatFrame_MessageEventHandler = EkWaitList_newChatFrame_MessageEventHandler;
+Compat.AddMessageEventFilter("CHAT_MSG_WHISPER", EkWaitList_ChatFrame_MessageFilter);
+Compat.AddMessageEventFilter("CHAT_MSG_WHISPER_INFORM", EkWaitList_ChatFrame_MessageFilter);
 
 function EkWaitList_OnUpdate(self, elapsed)
 	-- --------------
@@ -994,10 +1018,9 @@ function EkCanOfficerChat(rank)
 		-- GuildControlSetRank() requires a rank 1 for guild master, so add 1.
 		rankIndex = rankIndex + 1;
 		if (rankIndex and rankIndex <= GuildControlGetNumRanks()) then
-			GuildControlSetRank(rankIndex);
-			local rankFlags = { GuildControlGetRankFlags() };
-			-- Flag [4] is 1 if the rank can speak in officer chat.
-		        if (rankFlags and rankFlags[4] == 1) then
+			local rankFlags = Compat.GuildControlGetRankFlags(rankIndex);
+			-- Flag [4] is true if the rank can speak in officer chat.
+		        if (rankFlags and rankFlags[4]) then
 				return true;
 			end
 		end
@@ -1197,6 +1220,15 @@ function EkWaitList_AddQueueMsg(msg, chatType, name, splitlong, addonFlag)
 	-- ----------
 	-- Add a message to the queue.
 	-- ----------
+	-- SAY, YELL, CHANNEL and EMOTE need a hardware event (key press / click) when sent
+	-- by an addon outside instances, so a deferred send from OnUpdate would be blocked.
+	-- Send those now, while still inside the user's slash command or button click.
+	local upperType = chatType and string.upper(chatType);
+	if (upperType == "SAY" or upperType == "YELL" or upperType == "CHANNEL" or upperType == "EMOTE") then
+		EkWaitList_SendChatMessage(msg, chatType, name, splitlong, addonFlag);
+		return;
+	end
+
 	tinsert(EkWaitList_Whisper_Queue, {msg = msg, chatType = chatType, name = name, splitlong = splitlong, addonFlag = addonFlag});
 
 	if (not EkWaitList_Whisper_Queue_Timer) then
@@ -1240,7 +1272,9 @@ function EkWaitList_SendChatMessage(msg, chatType, name, splitlong, addonFlag)
 	local priorValue;
 
 	priorValue = GetCVar("autoClearAFK");
-	SetCVar("autoClearAFK", 0);
+	if (priorValue ~= nil) then
+		SetCVar("autoClearAFK", 0);
+	end
 
 	if (splitlong) then
 		-- Send the message (in pieces if the message is too large).
@@ -1271,7 +1305,9 @@ function EkWaitList_SendChatMessage(msg, chatType, name, splitlong, addonFlag)
 		SendChatMessage(addon .. msg, chatType, nil, name);
 	end
 
-	SetCVar("autoClearAFK", priorValue);
+	if (priorValue ~= nil) then
+		SetCVar("autoClearAFK", priorValue);
+	end
 end
 
 
@@ -1331,8 +1367,9 @@ function EkWaitList_SetGuildRosterShowOffline(offline)
 		return;
 	end
 	-- Add 1 to show we are expecting another guild roster update event.
-	EkWaitList_GuildRosterUpdates = EkWaitList_GuildRosterUpdates + 1;
-	SetGuildRosterShowOffline(offline);
+	if (SetGuildRosterShowOffline(offline)) then
+		EkWaitList_GuildRosterUpdates = EkWaitList_GuildRosterUpdates + 1;
+	end
 end
 
 function EkWaitList_GetGuildInfo(offline)
@@ -1927,7 +1964,7 @@ function EkWaitList_Frame_OnShow()
 	end
 
 	EkWaitList_Frame_ShowSubFrame(fname);
-	PlaySound("igMainMenuOpen");
+	PlaySound(SOUNDKIT.IG_MAINMENU_OPEN);
 end
 
 function EkWaitList_Frame_GetTab()
@@ -1963,7 +2000,7 @@ function EkWaitList_Frame_OnHide(self)
 	-- ----------
 	-- Hide the frame.
 	-- ----------
-	PlaySound("igMainMenuClose");
+	PlaySound(SOUNDKIT.IG_MAINMENU_CLOSE);
 	EkWaitList_Frame_HideSubFrames();
 	self:StopMovingOrSizing();
 end
@@ -3470,7 +3507,7 @@ function EkWaitList_WaitFrame_Column_Click(sortType)
 		EkWaitList_WaitFrame_Sort(sortType);
 		EkWaitList_WaitFrame_ListUpdate();
 	end
-	PlaySound("igMainMenuOptionCheckBoxOn");
+	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 end
 
 function EkWaitList_WaitFrame_Button_OnDoubleClick(self, button)
@@ -6037,8 +6074,10 @@ function EkWaitList_WaitFrame_Who(name)
 	local text;
 	text = "n-" .. name;
 	SendWho(text);
-	WhoFrameEditBox:SetText(text);
-	WhoFrameEditBox:ClearFocus();
+	if (WhoFrameEditBox) then
+		WhoFrameEditBox:SetText(text);
+		WhoFrameEditBox:ClearFocus();
+	end
 	EkWaitList_WaitFrame_WhoElapsed = 6;  -- Time between /who's
 end
 
@@ -6904,7 +6943,7 @@ function EkWaitList_PromptFrame_OnShow()
 	EkWaitList_PromptTimer = 9999;  -- 9999 == infinite timer
 	EkWaitList_PromptDelay = nil;
 
-	PlaySound("UChatScrollButton");
+	PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON);
 
 	timer:SetText("");
 	disableText:SetText(EkWaitList_TEXT_PromptWindow_Disable_Prompt);  -- Disable this prompt
@@ -6959,7 +6998,7 @@ function EkWaitList_PromptFrame_OnHide()
 	EkWaitList_PromptDelay = EkWaitList_DefPromptDelay;
 	EkWaitList_PromptFrame_Mode = "";
 
-	PlaySound("UChatScrollButton");
+	PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON);
 end
 
 function EkWaitList_PromptFrame_Button1_OnClick()
